@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Onboarding Virtual Tracker — Zonai Co.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* ── LIGHT MODE (default) ── */
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f6fb;color:#1a2030;min-height:100vh;padding:0;transition:background .3s,color .3s}
+body.dark{background:#0f1117;color:#e8eaf0}
+
+/* ── CSS VARIABLES by mode ── */
+body{
+  --bg-base:#f4f6fb;--bg-panel:#ffffff;--bg-input:#f8fafc;
+  --border:#e2e8f0;--border-light:#cbd5e1;
+  --text-primary:#1a2030;--text-secondary:#475569;--text-muted:#94a3b8;
+  --accent-bg:#eff6ff;--accent-border:#185FA5;--accent-text:#1d4ed8;
+  --panel-hover:#f1f5f9;--client-active:#eff6ff;
+  --strat-bg:#eff6ff;--strat-section:#f8fafc;--strat-border:#bfdbfe;--strat-text:#1e3a5f;
+  --feat-checked-bg:#f0fdf4;--feat-priority-bg:#fffbeb;--feat-priority-border:#fbbf24;--feat-priority-text:#92400e;
+  --sess-bg:#f8fafc;--notes-bg:#f8fafc;
+  --db-bg:#f8fafc;--db-done:#f0fdf4;--db-done-border:#16a34a;--db-today:#eff6ff;
+  --alert-warn-bg:#fffbeb;--alert-warn-text:#92400e;--alert-warn-border:#fbbf24;
+  --alert-ok-bg:#f0fdf4;--alert-ok-text:#166534;--alert-ok-border:#86efac;
+  --alert-info-bg:#eff6ff;--alert-info-text:#1d4ed8;--alert-info-border:#bfdbfe;
+  --pbar-bg:#e2e8f0;
+}
+body.dark{
+  --bg-base:#0f1117;--bg-panel:#13192a;--bg-input:#0f1117;
+  --border:#1e2433;--border-light:#2a3450;
+  --text-primary:#e8eaf0;--text-secondary:#9ca3af;--text-muted:#4b5563;
+  --accent-bg:#0d2033;--accent-border:#185FA5;--accent-text:#60a5fa;
+  --panel-hover:#1a2235;--client-active:#0d2033;
+  --strat-bg:#0d2033;--strat-section:#0f1117;--strat-border:#1a2e42;--strat-text:#c9d1e0;
+  --feat-checked-bg:#0d1f0f;--feat-priority-bg:#1a1500;--feat-priority-border:#7a6000;--feat-priority-text:#d4b800;
+  --sess-bg:#0f1117;--notes-bg:#0f1117;
+  --db-bg:#0f1117;--db-done:#14291a;--db-done-border:#3B6D11;--db-today:#0d2033;
+  --alert-warn-bg:#1f1200;--alert-warn-text:#fbbf24;--alert-warn-border:#7a4f00;
+  --alert-ok-bg:#0d1f0f;--alert-ok-text:#4ade80;--alert-ok-border:#1a3d1a;
+  --alert-info-bg:#0d2033;--alert-info-text:#60a5fa;--alert-info-border:#1a3a5c;
+  --pbar-bg:#1e2433;
+}
+
+.app{max-width:1200px;margin:0 auto;padding:1.5rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#185FA5,#0e3f73);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:.5px;flex-shrink:0}
+.brand-title{font-size:18px;font-weight:600;color:var(--text-primary)}
+.brand-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.brand-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.brand-credit{text-align:right;font-size:12px;line-height:1.7}
+.brand-credit .made-by,.brand-credit .powered{color:var(--text-secondary);font-size:12px}
+.brand-credit .name,.brand-credit .zonai{color:#f59e0b;font-weight:700;font-size:12px;letter-spacing:.01em}
+.save-ind{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px}
+
+/* ── THEME TOGGLE BUTTON ── */
+.theme-toggle{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text-secondary);cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:6px;transition:all .2s;font-family:inherit}
+.theme-toggle:hover{border-color:var(--accent-border);color:var(--accent-text)}
+
+.tab-bar{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{padding:8px 18px;border-radius:8px;border:1px solid var(--border);font-size:13px;cursor:pointer;background:var(--bg-panel);color:var(--text-muted);transition:all .15s;font-family:inherit}
+.tab:hover{background:var(--panel-hover);color:var(--text-secondary)}
+.tab.on{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent-text);font-weight:500}
+.view{display:none}.view.active{display:block}
+
+.panel{background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.panel h3{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.25rem}
+.metric{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.metric .lbl{font-size:11px;color:var(--text-muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.metric .val{font-size:22px;font-weight:600;color:var(--text-primary)}
+.metric .val span{font-size:13px;color:var(--text-muted);font-weight:400}
+.intel-panel{background:var(--bg-panel);border:1.5px solid var(--accent-border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.intel-panel h3{font-size:14px;font-weight:500;color:var(--accent-text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.field-label{font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px}
+
+/* ── DATE PICKER FIX — ensure full click area and calendar icon visible ── */
+input[type=date],input[type=month]{
+  width:100%;font-size:12px;padding:7px 10px;border-radius:8px;
+  background:var(--bg-input);border:1px solid var(--border);
+  color:var(--text-primary);outline:none;transition:border .15s;
+  font-family:inherit;cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+  position:relative;
+}
+input[type=date]::-webkit-calendar-picker-indicator,
+input[type=month]::-webkit-calendar-picker-indicator{
+  cursor:pointer;opacity:1;
+  filter:invert(0.3);
+  width:16px;height:16px;
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+}
+body.dark input[type=date]::-webkit-calendar-picker-indicator,
+body.dark input[type=month]::-webkit-calendar-picker-indicator{
+  filter:invert(0.5);
+}
+input[type=text],input[type=number],select,textarea{
+  width:100%;font-size:12px;padding:7px 10px;border-radius:8px;
+  background:var(--bg-input);border:1px solid var(--border);
+  color:var(--text-primary);outline:none;transition:border .15s;font-family:inherit;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-border)}
+textarea{resize:vertical;min-height:60px}
+
+.strategy-box{background:var(--strat-bg);border:1px solid var(--accent-border);border-radius:10px;padding:1rem;margin-top:12px}
+.strategy-header{font-size:13px;font-weight:600;color:var(--accent-text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.strategy-section{background:var(--strat-section);border-radius:8px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--strat-border)}
+.strategy-section:last-child{margin-bottom:0}
+.strategy-label{font-size:10px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.strategy-text{font-size:13px;color:var(--strat-text);line-height:1.65}
+.strategy-empty{font-size:12px;color:var(--text-muted);padding:4px 0}
+
+.tl-wrap{overflow-x:auto;margin-bottom:.75rem}
+.tl{display:flex;gap:4px;min-width:700px}
+.db{flex:1;min-width:42px}
+.db-bar{height:36px;border-radius:8px;border:1px solid var(--border);background:var(--db-bg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .15s}
+.db-bar:hover{border-color:var(--border-light)}
+.db-bar.done{background:var(--db-done);border-color:var(--db-done-border)}
+.db-bar.today{background:var(--db-today);border-color:#185FA5;border-width:2px}
+.db-bar.risk{background:#fef2f2;border-color:#ef4444}
+body.dark .db-bar.risk{background:#2a1010;border-color:#993C1D}
+.db-bar.sess{box-shadow:0 0 0 2px #185FA5}
+.db-lbl{font-size:9px;text-align:center;margin-top:3px;color:var(--text-muted);white-space:nowrap}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.feat-list{list-style:none}
+.feat-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-bottom:1px solid var(--border);font-size:12px;border-radius:6px;transition:background .15s;margin-bottom:2px;color:var(--text-primary)}
+.feat-item:last-child{border-bottom:none}
+.feat-item.checked{color:var(--text-muted);text-decoration:line-through;background:var(--feat-checked-bg)}
+.feat-item.priority{background:var(--feat-priority-bg);border:1px solid var(--feat-priority-border);color:var(--feat-priority-text)}
+.feat-item.checked.priority{background:var(--feat-checked-bg);border:1px solid var(--db-done-border);color:var(--text-muted);text-decoration:line-through}
+.feat-item input[type=checkbox]{accent-color:#185FA5;width:14px;height:14px;cursor:pointer;flex-shrink:0}
+.feat-item.checked input[type=checkbox]{accent-color:#16a34a}
+.feat-item label{color:inherit;cursor:pointer;flex:1}
+.badge{font-size:10px;padding:2px 7px;border-radius:5px;margin-left:auto;flex-shrink:0;font-weight:500}
+.badge.core{background:var(--accent-bg);color:var(--accent-text);border:1px solid var(--accent-border)}
+.badge.adv{background:#f5f3ff;color:#6d28d9;border-color:#c4b5fd}
+body.dark .badge.adv{background:#1a0d33;color:#a78bfa;border:1px solid #2d1a5c}
+.badge.aib{background:var(--feat-checked-bg);color:#16a34a;border:1px solid var(--db-done-border)}
+.priority-star{font-size:13px;color:#d4b800;flex-shrink:0}
+.feat-legend{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+.feat-legend span{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.sess-block{background:var(--sess-bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;transition:border .15s}
+.sess-block.editing{border-color:var(--accent-border)}
+.sess-title{font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px}
+.sess-sub{font-size:11px;color:var(--text-muted);margin-bottom:10px}
+.sess-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sess-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:8px}
+.sess-btn{font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:inherit;transition:all .15s}
+.sess-btn.edit{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent-text)}
+.sess-btn.save{background:var(--alert-ok-bg);border-color:var(--alert-ok-border);color:var(--alert-ok-text)}
+.sess-btn.del{background:#fef2f2;border-color:#fca5a5;color:#dc2626}
+body.dark .sess-btn.del{background:#2a1010;border-color:#7a1a1a;color:#ef4444}
+.sess-view-date{font-size:12px;color:var(--accent-text);display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.sess-view-notes{font-size:12px;color:var(--text-secondary);line-height:1.5;white-space:pre-wrap}
+.sess-view-empty{font-size:12px;color:var(--text-muted);font-style:italic}
+.sess-date-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sess-date-row label{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.day-badge{font-size:11px;padding:3px 8px;border-radius:5px;background:var(--accent-bg);color:var(--accent-text);border:1px solid var(--accent-border);white-space:nowrap;flex-shrink:0}
+.today-badge{font-size:11px;padding:3px 8px;border-radius:5px;background:var(--alert-ok-bg);color:var(--alert-ok-text);border:1px solid var(--alert-ok-border);white-space:nowrap;flex-shrink:0}
+.past-badge{font-size:11px;padding:3px 8px;border-radius:5px;background:var(--bg-input);color:var(--text-muted);border:1px solid var(--border);white-space:nowrap;flex-shrink:0}
+.out-badge{font-size:11px;padding:3px 8px;border-radius:5px;background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;white-space:nowrap;flex-shrink:0}
+body.dark .out-badge{background:#2a1010;color:#ef4444;border-color:#3d1a1a}
+
+.alert{border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.alert.warn{background:var(--alert-warn-bg);color:var(--alert-warn-text);border:1px solid var(--alert-warn-border)}
+.alert.ok{background:var(--alert-ok-bg);color:var(--alert-ok-text);border:1px solid var(--alert-ok-border)}
+.alert.info{background:var(--alert-info-bg);color:var(--alert-info-text);border:1px solid var(--alert-info-border)}
+
+.btn{font-size:12px;padding:7px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text-primary);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s;font-family:inherit}
+.btn:hover{background:var(--panel-hover);border-color:var(--border-light)}
+.btn.primary{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent-text)}
+.btn.success{background:var(--alert-ok-bg);border-color:var(--alert-ok-border);color:var(--alert-ok-text)}
+.btn.danger{background:#fef2f2;border-color:#fca5a5;color:#dc2626}
+body.dark .btn.danger{background:#2a1010;border-color:#7a1a1a;color:#ef4444}
+
+.pbar{height:8px;background:var(--pbar-bg);border-radius:4px;overflow:hidden;margin-top:6px}
+.pfill{height:100%;border-radius:4px;transition:width .4s}
+.pfill.g{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.pfill.a{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.pfill.r{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+
+.client-list{list-style:none}
+.client-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;cursor:pointer;background:var(--bg-panel);transition:all .15s}
+.client-item:hover{background:var(--panel-hover);border-color:var(--border-light)}
+.client-item.active-client{border-color:var(--accent-border);background:var(--client-active)}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#185FA5,#0e3f73);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0}
+.notes-area{width:100%;font-size:12px;padding:8px;border-radius:8px;background:var(--notes-bg);border:1px solid var(--border);color:var(--text-primary);resize:vertical;min-height:56px;font-family:inherit}
+.month-box{background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.month-box h3{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.month-box p{font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.6}
+.divider{height:1px;background:var(--border);margin:1.25rem 0}
+@media(max-width:640px){.two-col{grid-template-columns:1fr}.intel-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">OVT</div>
+    <div>
+      <div class="brand-title">Onboarding Virtual Tracker</div>
+      <div class="brand-sub">High velocity → high value · 14-day activation window</div>
+    </div>
+  </div>
+  <div class="brand-right">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">🌙 Dark mode</button>
+    </div>
+    <div class="brand-credit">
+      <div class="made-by">Made by <span class="name">Oscar Lorenzoni</span></div>
+      <div class="powered">Powered by <span class="zonai">Zonai Co.</span></div>
+    </div>
+    <div class="save-ind" id="save-ind">✓ Auto-saved</div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab on" onclick="switchTab('clients')" id="tab-clients">👥 Clients</button>
+  <button class="tab" onclick="switchTab('dashboard')" id="tab-dashboard">📊 Dashboard</button>
+  <button class="tab" onclick="switchTab('monthly')" id="tab-monthly">📅 Monthly</button>
+</div>
+
+<!-- CLIENTS -->
+<div class="view active" id="view-clients">
+  <div class="panel">
+    <h3>👥 Client accounts</h3>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <input type="text" id="new-client-name" placeholder="New client company name..." style="flex:1;font-size:13px;min-width:160px"/>
+      <button class="btn primary" onclick="addClient()">+ Add client</button>
+    </div>
+    <ul class="client-list" id="client-list"></ul>
+    <div id="no-clients" style="font-size:13px;color:#4b5563;text-align:center;padding:1.5rem 0">No clients yet — add your first one above</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="view" id="view-dashboard">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">
+    <div class="avatar" id="dash-avatar">?</div>
+    <div style="flex:1">
+      <div style="font-size:17px;font-weight:600;color:#e8eaf0" id="dash-client-name">Select a client</div>
+      <div style="font-size:11px;color:#4b5563">CSM: Oscar Lorenzoni · Onboarding Virtual Tracker</div>
+    </div>
+    <button class="btn success" onclick="manualSave()" style="font-weight:600">💾 Save</button>
+    <button class="btn" onclick="switchTab('clients')">← Clients</button>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="lbl">Features activated</div><div class="val" id="m-feat">0 <span>/ 14</span></div></div>
+    <div class="metric"><div class="lbl">Activation rate</div><div class="val" id="m-pct">0<span>%</span></div></div>
+    <div class="metric"><div class="lbl">Seats active</div><div class="val" id="m-seats">0<span>%</span></div></div>
+    <div class="metric"><div class="lbl">Current day</div><div class="val" id="m-day">—</div></div>
+  </div>
+
+  <div class="intel-panel">
+    <h3>🧠 Client Intelligence <span style="font-size:11px;font-weight:400;color:#3b82f6">· Smart activation strategy</span></h3>
+    <div class="intel-grid">
+      <div>
+        <label class="field-label">Industry / Vertical <span style="color:#374151">(comma separated)</span></label>
+        <input type="text" id="intel-industry" placeholder="e.g. SaaS, Fintech, Real Estate..." oninput="runStrategy()"/>
+      </div>
+      <div>
+        <label class="field-label">Number of sales reps</label>
+        <input type="number" id="intel-reps" placeholder="e.g. 15" min="1" oninput="runStrategy()"/>
+      </div>
+      <div>
+        <label class="field-label">Main objectives <span style="color:#374151">(comma separated)</span></label>
+        <input type="text" id="intel-objective" placeholder="e.g. Outbound prospecting, Email sequences..." oninput="runStrategy()"/>
+      </div>
+      <div>
+        <label class="field-label">Features they already know</label>
+        <input type="text" id="intel-known" placeholder="e.g. Sequences, Chrome extension..." oninput="runStrategy()"/>
+      </div>
+      <div style="grid-column:1/-1">
+        <label class="field-label">Pain points / challenges <span style="color:#374151">(comma separated)</span></label>
+        <textarea id="intel-pain" placeholder="e.g. Low email open rates, reps not using the platform, poor meeting booking rate..." oninput="runStrategy()"></textarea>
+      </div>
+    </div>
+    <div id="strategy-empty"><div class="strategy-empty">Fill in the fields above — strategy generates automatically as you type.</div></div>
+    <div id="strategy-result" style="display:none">
+      <div class="strategy-box">
+        <div class="strategy-header">✨ Activation Strategy — by Zonai Co.</div>
+        <div class="strategy-section"><div class="strategy-label">★ Priority features</div><div class="strategy-text" id="s-priorities"></div></div>
+        <div class="strategy-section"><div class="strategy-label">⚡ Quick win for session 1</div><div class="strategy-text" id="s-quickwin"></div></div>
+        <div class="strategy-section"><div class="strategy-label">💬 Talk track</div><div class="strategy-text" id="s-talktrack"></div></div>
+        <div class="strategy-section"><div class="strategy-label">⚠️ Risk flag</div><div class="strategy-text" id="s-risk"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:1rem">
+    <label class="field-label" style="margin-bottom:6px">📅 Onboarding start date</label>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <input type="date" id="start-date" style="font-size:13px;width:auto" oninput="onStartDateChange()"/>
+      <span style="font-size:12px;color:#6b7280" id="end-date-label"></span>
+    </div>
+  </div>
+  <div id="auto-day-box" class="alert info" style="display:none;margin-bottom:1rem"><span id="auto-day-text"></span></div>
+
+  <div style="margin-bottom:.5rem;font-size:11px;font-weight:500;color:#6b7280;letter-spacing:.05em;text-transform:uppercase">14-day timeline</div>
+  <div class="tl-wrap"><div class="tl" id="timeline"></div></div>
+  <div style="display:flex;gap:14px;margin-bottom:1.5rem;flex-wrap:wrap">
+    <span style="font-size:11px;color:#6b7280;display:flex;align-items:center;gap:4px"><span class="legend-dot" style="background:#16a34a"></span>Done</span>
+    <span style="font-size:11px;color:#6b7280;display:flex;align-items:center;gap:4px"><span class="legend-dot" style="background:#185FA5"></span>Today</span>
+    <span style="font-size:11px;color:#6b7280;display:flex;align-items:center;gap:4px"><span class="legend-dot" style="background:#993C1D"></span>Risk</span>
+    <span style="font-size:11px;color:#6b7280;display:flex;align-items:center;gap:4px"><span class="legend-dot" style="background:transparent;border:2px solid #185FA5"></span>Session</span>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h3>✅ Feature activation</h3>
+      <div class="feat-legend">
+        <span><span class="legend-dot" style="background:#1a1500;border:1px solid #7a6000"></span>★ Priority</span>
+        <span><span class="legend-dot" style="background:#0d1f0f;border:1px solid #1a3d1a"></span>Activated</span>
+        <span><span class="legend-dot" style="background:#0f1117;border:1px solid #1e2433"></span>Pending</span>
+      </div>
+      <ul class="feat-list" id="feat-list"></ul>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:1rem">
+        <h3>👥 Seat activation</h3>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:12px;color:#6b7280;flex:1">Seats contracted</span>
+          <input type="number" id="seats-total" value="10" min="1" max="500" style="width:64px;font-size:13px" oninput="updateSeats()"/>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span style="font-size:12px;color:#6b7280;flex:1">Seats active today</span>
+          <input type="number" id="seats-active" value="0" min="0" max="500" style="width:64px;font-size:13px" oninput="updateSeats()"/>
+        </div>
+        <div class="pbar"><div class="pfill" id="seats-bar" style="width:0%"></div></div>
+        <div style="font-size:11px;color:#6b7280;margin-top:5px" id="seats-status">0 of 10 seats active</div>
+        <div class="alert warn" id="seats-alert" style="margin-top:8px"><span id="seats-alert-txt">Activate remaining seats</span></div>
+      </div>
+      <div class="panel">
+        <h3>📝 Daily notes</h3>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:4px">Blockers / feedback</div>
+        <textarea class="notes-area" id="notes-blockers" placeholder="Blockers or client concerns today..." oninput="saveDebounced()"></textarea>
+        <div style="font-size:11px;color:#6b7280;margin:8px 0 4px">Next actions</div>
+        <textarea class="notes-area" id="notes-actions" placeholder="Actions before next session..." oninput="saveDebounced()"></textarea>
+        <div class="alert ok" id="health-box" style="margin-top:8px"><span id="health-txt">Check features to see health status</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>📅 Sessions <span style="font-size:11px;color:#4b5563;font-weight:400;margin-left:4px" id="sess-count"></span></h3>
+    <div id="sessions-container"></div>
+    <button class="btn primary" id="add-sess-btn" onclick="addSession()" style="margin-top:6px">+ Add session</button>
+  </div>
+</div>
+
+<!-- MONTHLY -->
+<div class="view" id="view-monthly">
+  <div class="month-box">
+    <h3>📊 Export monthly report</h3>
+    <p>Downloads all client data as an Excel file including activation strategies, feature priorities, and session notes.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <input type="month" id="export-month" style="font-size:13px;width:auto"/>
+      <button class="btn success" onclick="exportExcel()">⬇ Download Excel</button>
+    </div>
+    <div id="export-status" style="font-size:12px;color:#4ade80;margin-top:4px;display:none"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="month-box">
+    <h3>🔄 Reset for new month</h3>
+    <p>Permanently deletes all current clients and their data. Always export the Excel file first before resetting.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <input type="text" id="reset-confirm" placeholder="Type RESET to confirm..." style="flex:1;font-size:13px;min-width:180px"/>
+      <button class="btn danger" onclick="resetMonth()">🗑 Reset month</button>
+    </div>
+    <div class="alert warn">⚠️ Always export Excel before resetting — data cannot be recovered.</div>
+  </div>
+</div>
+</div>
+
+<script>
+const FEATURES=[
+  {l:'Enrichment activation',b:'core'},
+  {l:'Dialer configuration',b:'core'},
+  {l:'Email configuration',b:'core'},
+  {l:'Sequence configuration',b:'core'},
+  {l:'Workflow configuration',b:'core'},
+  {l:'Record actioned',b:'core'},
+  {l:'List building',b:'core'},
+  {l:'Power up activation',b:'adv'},
+  {l:'AI sequence creation',b:'aib'},
+  {l:'AI filters creation',b:'aib'},
+  {l:'Score in filter section',b:'adv'},
+  {l:'Signals in filter section',b:'adv'},
+  {l:'Chrome extension set up',b:'core'},
+  {l:'LinkedIn prospecting + integration',b:'adv'}
+];
+const BL={core:'Core',adv:'Advanced',aib:'AI'};
+
+function has(text,...kw){const t=(text||'').toLowerCase();return kw.some(k=>t.includes(k.toLowerCase()));}
+
+function generateStrategy(intel,currentDay,activated){
+  const ind=intel.industry||'',obj=intel.objective||'',pain=intel.pain||'',reps=parseInt(intel.reps)||0;
+  const scores={};FEATURES.forEach(f=>{scores[f.l]=0;});
+  if(has(obj,'outbound','prospect')){scores['List building']+=3;scores['Enrichment activation']+=3;scores['Chrome extension set up']+=2;scores['Email configuration']+=2;}
+  if(has(obj,'email','sequence')){scores['Email configuration']+=3;scores['Sequence configuration']+=3;scores['Workflow configuration']+=2;scores['AI sequence creation']+=1;}
+  if(has(obj,'dial','call','cold')){scores['Dialer configuration']+=3;scores['Power up activation']+=2;scores['Record actioned']+=2;scores['List building']+=1;}
+  if(has(obj,'linkedin')){scores['LinkedIn prospecting + integration']+=3;scores['Chrome extension set up']+=3;scores['Enrichment activation']+=2;}
+  if(has(obj,'pipeline','manage')){scores['Workflow configuration']+=3;scores['Record actioned']+=3;scores['Score in filter section']+=2;}
+  if(has(obj,'ai','artificial')){scores['AI sequence creation']+=3;scores['AI filters creation']+=3;scores['Score in filter section']+=2;scores['Signals in filter section']+=2;}
+  if(has(obj,'full','all','platform')){FEATURES.forEach(f=>{scores[f.l]+=1;});}
+  if(has(pain,'open rate','email','deliverability')){scores['Email configuration']+=3;scores['Sequence configuration']+=2;scores['AI sequence creation']+=2;}
+  if(has(pain,'meeting','booking','book')){scores['Sequence configuration']+=3;scores['Dialer configuration']+=2;scores['List building']+=2;scores['Workflow configuration']+=1;}
+  if(has(pain,'not using','adoption','platform','engage')){scores['Chrome extension set up']+=3;scores['Record actioned']+=3;scores['Power up activation']+=2;}
+  if(has(pain,'visibility','track','report','monitor')){scores['Workflow configuration']+=3;scores['Score in filter section']+=2;scores['Signals in filter section']+=2;scores['Record actioned']+=2;}
+  if(has(pain,'prospect','lead','list','contact')){scores['List building']+=3;scores['Enrichment activation']+=3;scores['AI filters creation']+=2;}
+  if(has(pain,'close','deal','revenue','quota')){scores['Signals in filter section']+=3;scores['Score in filter section']+=2;scores['AI sequence creation']+=2;scores['Workflow configuration']+=2;}
+  if(has(pain,'time','manual','automat')){scores['Workflow configuration']+=3;scores['AI sequence creation']+=2;scores['AI filters creation']+=2;}
+  if(has(ind,'saas','software','tech')){scores['AI sequence creation']+=2;scores['AI filters creation']+=2;scores['Sequence configuration']+=1;}
+  if(has(ind,'real estate','property','realt')){scores['Dialer configuration']+=2;scores['Chrome extension set up']+=2;scores['List building']+=2;}
+  if(has(ind,'fintech','finance','bank','insurance')){scores['Email configuration']+=2;scores['Sequence configuration']+=2;scores['Enrichment activation']+=2;}
+  if(has(ind,'recruit','staffing','hr')){scores['LinkedIn prospecting + integration']+=3;scores['Chrome extension set up']+=2;scores['List building']+=2;}
+  if(has(ind,'health','medical','pharma')){scores['Email configuration']+=2;scores['List building']+=2;scores['Workflow configuration']+=2;}
+  ['Email configuration','List building','Enrichment activation','Chrome extension set up'].forEach(f=>{if(!activated.includes(f))scores[f]+=1;});
+  activated.forEach(f=>{if(scores[f]!==undefined)scores[f]=0;});
+  const top3=Object.entries(scores).sort((a,b)=>b[1]-a[1]).filter(e=>e[1]>0).slice(0,3).map(e=>e[0]);
+  const reasons={'Email configuration':'essential for deliverability and sequence performance','Sequence configuration':'directly addresses outreach objectives','Dialer configuration':'critical for call-based prospecting','List building':'needed to fuel any outreach motion','Enrichment activation':'improves data quality across all activities','Chrome extension set up':'enables prospecting directly from LinkedIn and the web','Workflow configuration':'automates follow-up and reduces manual work','Record actioned':'ensures reps are logging activity and using the platform','Power up activation':'unlocks advanced dialing and productivity features','AI sequence creation':'personalizes outreach at scale based on objectives','AI filters creation':'identifies best-fit prospects automatically','Score in filter section':'prioritizes leads by conversion likelihood','Signals in filter section':'surfaces intent data to time outreach perfectly','LinkedIn prospecting + integration':'connects LinkedIn workflow directly into the platform'};
+  const prioritiesText=top3.length===0?'Start with Email configuration, List building, and Chrome extension set up — the core foundation for any onboarding.':top3.map((f,i)=>`${i+1}. ${f} — ${reasons[f]||'high impact for this client profile'}.`).join('\n');
+  let quickWin='In Session 1, complete the basic platform setup and run one live action together to create immediate confidence and drive adoption.';
+  if(top3[0]==='Email configuration'||top3[0]==='Sequence configuration')quickWin='In Session 1, configure the email account and run the first sequence together. Show the client one live email going out — that moment of "it works" is the biggest activation trigger.';
+  else if(top3[0]==='Dialer configuration')quickWin='In Session 1, connect the dialer and make one live test call together. Hearing the first call go through creates immediate confidence.';
+  else if(top3[0]==='Chrome extension set up')quickWin='Install the Chrome extension live during Session 1 and show how to pull a contact from LinkedIn directly into the platform. 10 minutes, immediate value, instant adoption signal.';
+  else if(top3[0]==='List building')quickWin='In Session 1, build the first list together using platform filters. Show the client how many ideal prospects already exist in the database.';
+  else if(top3[0]==='LinkedIn prospecting + integration')quickWin='Install Chrome extension and connect LinkedIn during Session 1. One live import from LinkedIn — always the highest-impact demo moment.';
+  let talkTrack='"This platform brings together prospecting, outreach, and automation in one place — your team will do more in less time, starting this week."';
+  if(has(pain,'meeting','booking','book'))talkTrack='"We will take your team from manually chasing prospects to running automated sequences that book meetings while your reps focus on closing."';
+  else if(has(pain,'open rate','email'))talkTrack='"With AI-powered sequences and deliverability tools, your emails will reach the inbox and get opened — we will set that up together this week."';
+  else if(has(pain,'visibility','track','report'))talkTrack='"You will have full visibility on every rep\'s outreach activity and prospect engagement — no more guessing what\'s working."';
+  else if(has(pain,'not using','adoption','platform'))talkTrack='"The Chrome extension makes this the natural place reps work from — LinkedIn, email, and calling in one place, so adoption happens organically."';
+  else if(has(obj,'outbound','prospect'))talkTrack='"This will become your team\'s outbound engine — from finding the right prospects to reaching them with the right message at the right time."';
+  else if(has(ind,'real estate'))talkTrack='"In real estate, speed to contact is everything — the dialer and Chrome extension let your team reach prospects first, every time."';
+  else if(has(ind,'saas','software'))talkTrack='"For SaaS teams, AI sequences and intent signals mean you reach prospects exactly when they\'re evaluating solutions like yours."';
+  let risk='Main risk is trying to activate everything at once. Focus on the top 3 priority features in the first 7 days and build momentum before adding advanced features.';
+  if(reps>10)risk=`Large team (${reps} reps) — biggest risk is partial adoption. Prioritize getting ALL ${reps} seats active in the first 7 days.`;
+  else if(reps>0&&reps<=3)risk=`Small team (${reps} reps) — move fast. With few users, every inactive feature is a missed ROI opportunity within the 14-day window.`;
+  else if(has(pain,'not using','adoption','platform'))risk='Prior low adoption is a red flag. Focus on Chrome extension + daily habit formation from day 1. Do not skip the Chrome extension setup.';
+  else if(has(obj,'ai','artificial'))risk='AI features require clean data. Complete Enrichment activation and List building first — without quality data, AI features will underperform.';
+  else if(currentDay>7)risk=`Day ${currentDay} of 14 — time is running short. Focus only on the top 3 priority features. Partial activation of core features beats zero activation of all.`;
+  return{top3,prioritiesText,quickWin,talkTrack,risk};
+}
+
+let clients={},activeId=null,saveTimer=null;
+const STORAGE_KEY='ovt_zonai_standalone_v1';
+
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function calcCurrentDay(s){if(!s)return null;const diff=Math.round((new Date(todayStr()+'T12:00:00')-new Date(s+'T12:00:00'))/(86400000))+1;return diff<1?null:diff>14?15:diff;}
+function formatDate(s){if(!s)return'';return new Date(s+'T12:00:00').toLocaleDateString('en-US',{day:'numeric',month:'short'});}
+function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().split('T')[0];}
+function getDayFromDate(start,sess){if(!start||!sess)return null;const diff=Math.round((new Date(sess+'T12:00:00')-new Date(start+'T12:00:00'))/(86400000))+1;return(diff>=1&&diff<=14)?diff:null;}
+function newClient(name){return{name,startDate:'',features:new Array(14).fill(false),priorityFeatures:[],seatsTotal:10,seatsActive:0,sessions:[{date:'',notes:''},{date:'',notes:''}],notesBlockers:'',notesActions:'',intel:{industry:'',reps:'',objective:'',known:'',pain:''},strategy:null};}
+
+function loadClients(){
+  try{const d=localStorage.getItem(STORAGE_KEY);if(d){const p=JSON.parse(d);clients=p.clients||{};activeId=p.activeId||null;}}
+  catch(e){clients={};activeId=null;}
+  renderClientList();
+  const now=new Date();
+  document.getElementById('export-month').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+}
+
+function saveClients(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({clients,activeId}));
+    const ind=document.getElementById('save-ind');
+    ind.textContent='✓ Saved';
+    setTimeout(()=>{ind.textContent='✓ Auto-saved';},1200);
+  }catch(e){}
+}
+
+function saveDebounced(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(()=>{flushDashToData();saveClients();},600);}
+
+function flushDashToData(){
+  if(!activeId||!clients[activeId])return;
+  const c=clients[activeId];
+  c.seatsTotal=parseInt(document.getElementById('seats-total').value)||10;
+  c.seatsActive=parseInt(document.getElementById('seats-active').value)||0;
+  c.notesBlockers=document.getElementById('notes-blockers').value;
+  c.notesActions=document.getElementById('notes-actions').value;
+  c.startDate=document.getElementById('start-date').value;
+  c.intel={
+    industry:document.getElementById('intel-industry').value,
+    reps:document.getElementById('intel-reps').value,
+    objective:document.getElementById('intel-objective').value,
+    known:document.getElementById('intel-known').value,
+    pain:document.getElementById('intel-pain').value
+  };
+  // Only flush sessions that are currently in EDIT mode — view mode sessions are already saved
+  c.sessions.forEach((s,i)=>{
+    if(sessEditState[activeId+'_'+i]===true){
+      const dateEl=document.getElementById('sess-date-'+i);
+      const notesEl=document.getElementById('sess-notes-'+i);
+      if(dateEl)s.date=dateEl.value;
+      if(notesEl)s.notes=notesEl.value;
+    }
+  });
+}
+
+function manualSave(){
+  if(!activeId){alert('No client selected.');return;}
+  // Save any open edit sessions first
+  clients[activeId].sessions.forEach((s,i)=>{
+    if(sessEditState[activeId+'_'+i]===true){
+      const dateEl=document.getElementById('sess-date-'+i);
+      const notesEl=document.getElementById('sess-notes-'+i);
+      if(dateEl)s.date=dateEl.value;
+      if(notesEl)s.notes=notesEl.value;
+      sessEditState[activeId+'_'+i]=false;
+    }
+  });
+  flushDashToData();
+  saveClients();
+  buildSessions();
+  const ind=document.getElementById('save-ind');
+  ind.textContent='✅ All data saved!';
+  ind.style.color='#4ade80';
+  setTimeout(()=>{ind.textContent='✓ Auto-saved';ind.style.color='';},2000);
+}
+
+function runStrategy(){
+  flushDashToData();saveDebounced();
+  if(!activeId||!clients[activeId])return;
+  const c=clients[activeId];const intel=c.intel;
+  const hasData=intel.industry||intel.reps||intel.objective||intel.pain||intel.known;
+  if(!hasData){document.getElementById('strategy-empty').style.display='block';document.getElementById('strategy-result').style.display='none';return;}
+  const activated=FEATURES.filter((_,i)=>c.features[i]).map(f=>f.l);
+  const result=generateStrategy(intel,calcCurrentDay(c.startDate)||1,activated);
+  c.priorityFeatures=result.top3;c.strategy=result;saveClients();
+  document.getElementById('s-priorities').textContent=result.prioritiesText;
+  document.getElementById('s-quickwin').textContent=result.quickWin;
+  document.getElementById('s-talktrack').textContent=result.talkTrack;
+  document.getElementById('s-risk').textContent=result.risk;
+  document.getElementById('strategy-empty').style.display='none';
+  document.getElementById('strategy-result').style.display='block';
+  buildFeatureList();renderClientList();
+}
+
+function addClient(){
+  const inp=document.getElementById('new-client-name');
+  const name=inp.value.trim();if(!name)return;
+  const id='c_'+Date.now();clients[id]=newClient(name);inp.value='';
+  saveClients();renderClientList();
+}
+
+function deleteClient(id,e){
+  e.stopPropagation();
+  if(!confirm('Delete this client and all their data?'))return;
+  delete clients[id];if(activeId===id)activeId=null;
+  saveClients();renderClientList();
+}
+
+function selectClient(id){activeId=id;switchTab('dashboard');renderDashboard();saveClients();}
+
+function renderClientList(){
+  const ul=document.getElementById('client-list');const no=document.getElementById('no-clients');const keys=Object.keys(clients);
+  ul.innerHTML='';no.style.display=keys.length?'none':'block';
+  keys.forEach(id=>{
+    const c=clients[id];const done=c.features.filter(Boolean).length;const pct=Math.round(done/14*100);
+    const curDay=calcCurrentDay(c.startDate);const dayLabel=curDay===null?'Not started':curDay===15?'Completed':`Day ${curDay} of 14`;
+    const hasPriority=c.priorityFeatures&&c.priorityFeatures.length>0;
+    const li=document.createElement('li');li.className='client-item'+(id===activeId?' active-client':'');li.onclick=()=>selectClient(id);
+    const initials=c.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    li.innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex:1">
+      <div class="avatar">${initials}</div>
+      <div>
+        <div style="font-weight:600;color:#e8eaf0;font-size:14px">${c.name}${hasPriority?'<span style="font-size:10px;background:#1a1500;color:#d4b800;padding:1px 6px;border-radius:4px;margin-left:6px;border:1px solid #7a6000">★ Strategy</span>':''}</div>
+        <div style="font-size:11px;color:#4b5563;margin-top:2px">${dayLabel} · ${pct}% features activated</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:13px;font-weight:600;color:${pct>=70?'#4ade80':pct>=30?'#fbbf24':'#ef4444'}">${pct}%</span>
+      <button class="btn danger" onclick="deleteClient('${id}',event)" style="padding:4px 8px;font-size:11px">🗑</button>
+    </div>`;
+    ul.appendChild(li);
+  });
+}
+
+function onStartDateChange(){
+  if(!activeId)return;
+  const sd=document.getElementById('start-date').value;
+  clients[activeId].startDate=sd;updateStartUI(sd);buildTimeline();buildSessions();saveDebounced();runStrategy();
+}
+
+function updateStartUI(sd){
+  const lbl=document.getElementById('end-date-label');const box=document.getElementById('auto-day-box');const txt=document.getElementById('auto-day-text');
+  if(!sd){lbl.textContent='';box.style.display='none';return;}
+  lbl.textContent=`End: ${formatDate(addDays(sd,13))}`;const d=calcCurrentDay(sd);box.style.display='flex';
+  if(d===null){box.className='alert warn';txt.textContent='⏳ Onboarding starts in the future — timeline advances automatically';}
+  else if(d===15){box.className='alert ok';txt.textContent='✅ 14-day onboarding window completed';}
+  else{box.className='alert info';txt.textContent=`📅 Today is automatically Day ${d} of 14 — updates every morning`;}
+}
+
+function renderDashboard(){
+  if(!activeId||!clients[activeId])return;
+  const c=clients[activeId];
+  const ini=c.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('dash-avatar').textContent=ini;
+  document.getElementById('dash-client-name').textContent=c.name;
+  document.getElementById('seats-total').value=c.seatsTotal;
+  document.getElementById('seats-active').value=c.seatsActive;
+  document.getElementById('notes-blockers').value=c.notesBlockers||'';
+  document.getElementById('notes-actions').value=c.notesActions||'';
+  document.getElementById('start-date').value=c.startDate||'';
+  const intel=c.intel||{};
+  document.getElementById('intel-industry').value=intel.industry||'';
+  document.getElementById('intel-reps').value=intel.reps||'';
+  document.getElementById('intel-objective').value=intel.objective||'';
+  document.getElementById('intel-known').value=intel.known||'';
+  document.getElementById('intel-pain').value=intel.pain||'';
+  if(c.strategy&&c.priorityFeatures&&c.priorityFeatures.length>0){
+    document.getElementById('s-priorities').textContent=c.strategy.prioritiesText||'';
+    document.getElementById('s-quickwin').textContent=c.strategy.quickWin||'';
+    document.getElementById('s-talktrack').textContent=c.strategy.talkTrack||'';
+    document.getElementById('s-risk').textContent=c.strategy.risk||'';
+    document.getElementById('strategy-empty').style.display='none';
+    document.getElementById('strategy-result').style.display='block';
+  }else{
+    document.getElementById('strategy-empty').style.display='block';
+    document.getElementById('strategy-result').style.display='none';
+  }
+  updateStartUI(c.startDate||'');buildTimeline();buildFeatureList();updateMetrics();updateSeats();buildSessions();
+}
+
+function buildTimeline(){
+  if(!activeId)return;const c=clients[activeId];const curDay=calcCurrentDay(c.startDate)||1;
+  const sessDays=c.sessions.map(s=>getDayFromDate(c.startDate,s.date)).filter(Boolean);
+  const tl=document.getElementById('timeline');tl.innerHTML='';
+  const d=calcCurrentDay(c.startDate);
+  document.getElementById('m-day').textContent=d&&d<=14?`${d} / 14`:'—';
+  for(let i=1;i<=14;i++){
+    const bl=document.createElement('div');bl.className='db';
+    let cls='db-bar';
+    if(i<curDay)cls+=' done';else if(i===curDay)cls+=' today';else if(i>12)cls+=' risk';
+    if(sessDays.includes(i))cls+=' sess';
+    const dateLabel=c.startDate?formatDate(addDays(c.startDate,i-1)):`D${i}`;
+    bl.innerHTML=`<div class="${cls}" title="Day ${i}">${sessDays.includes(i)?'📅':''}</div><div class="db-lbl">${dateLabel}</div>`;
+    tl.appendChild(bl);
+  }
+}
+
+function buildFeatureList(){
+  if(!activeId)return;const c=clients[activeId];const priorities=c.priorityFeatures||[];
+  const ul=document.getElementById('feat-list');ul.innerHTML='';
+  FEATURES.forEach((f,i)=>{
+    const isPriority=priorities.includes(f.l);const isChecked=c.features[i];
+    const li=document.createElement('li');
+    li.className='feat-item'+(isChecked?' checked':'')+(isPriority&&!isChecked?' priority':'');
+    li.innerHTML=`${isPriority&&!isChecked?'<span class="priority-star">★</span>':''}<input type="checkbox" id="f${i}" ${isChecked?'checked':''} onchange="toggleFeat(${i})"/><label for="f${i}" style="flex:1;cursor:pointer">${f.l}</label><span class="badge ${f.b}">${BL[f.b]}</span>`;
+    ul.appendChild(li);
+  });
+}
+
+function toggleFeat(i){
+  if(!activeId)return;
+  clients[activeId].features[i]=!clients[activeId].features[i];
+  buildFeatureList();updateMetrics();renderClientList();saveDebounced();runStrategy();
+}
+
+function updateMetrics(){
+  if(!activeId)return;const done=clients[activeId].features.filter(Boolean).length;const pct=Math.round(done/14*100);
+  document.getElementById('m-feat').innerHTML=`${done} <span>/ 14</span>`;
+  document.getElementById('m-pct').innerHTML=`${pct}<span>%</span>`;
+  const hb=document.getElementById('health-box'),ht=document.getElementById('health-txt');
+  if(pct>=70){hb.className='alert ok';ht.textContent=`✅ Strong activation — ${pct}% features done`;}
+  else if(pct>=30){hb.className='alert warn';ht.textContent=`⚡ ${pct}% activated — keep pushing this week`;}
+  else{hb.className='alert warn';ht.textContent=`⚠️ Only ${pct}% — review activation plan with client`;}
+}
+
+function updateSeats(){
+  if(!activeId)return;
+  const total=parseInt(document.getElementById('seats-total').value)||1;
+  const active=Math.min(parseInt(document.getElementById('seats-active').value)||0,total);
+  const pct=Math.round(active/total*100);
+  document.getElementById('seats-bar').style.width=pct+'%';
+  document.getElementById('seats-bar').className='pfill '+(pct>=80?'g':pct>=40?'a':'r');
+  document.getElementById('seats-status').textContent=`${active} of ${total} seats active`;
+  document.getElementById('m-seats').innerHTML=`${pct}<span>%</span>`;
+  const al=document.getElementById('seats-alert'),at=document.getElementById('seats-alert-txt');
+  if(pct>=100){al.className='alert ok';at.textContent='✅ All seats successfully activated!';}
+  else if(pct>=60){al.className='alert ok';at.textContent=`${total-active} seats remaining — on track`;}
+  else{al.className='alert warn';at.textContent=`${total-active} seats still inactive — act now`;}
+  if(activeId){clients[activeId].seatsTotal=total;clients[activeId].seatsActive=active;}
+  saveDebounced();
+}
+
+const sessEditState={};
+
+function buildSessions(){
+  if(!activeId)return;
+  const c=clients[activeId];
+  const cont=document.getElementById('sessions-container');
+  cont.innerHTML='';
+  c.sessions.forEach((s,i)=>{
+    const isEditing=sessEditState[activeId+'_'+i]===true;
+    const div=document.createElement('div');
+    div.className='sess-block'+(isEditing?' editing':'');
+    div.id='sess-block-'+i;
+    const dn=getDayFromDate(c.startDate,s.date);
+    let badge='';
+    if(s.date&&dn){
+      const diff=Math.round((new Date(s.date+'T12:00:00')-new Date(todayStr()+'T12:00:00'))/(86400000));
+      if(diff===0)badge=`<span class="today-badge">Today — Day ${dn}</span>`;
+      else if(diff<0)badge=`<span class="past-badge">Day ${dn} — ${Math.abs(diff)}d ago</span>`;
+      else badge=`<span class="day-badge">Day ${dn} — in ${diff}d</span>`;
+    }else if(s.date&&!dn&&s.date)badge=`<span class="out-badge">Outside window</span>`;
+
+    const subLabel=i===0?'Setup & discovery':i===1?'Activation review':'Follow-up session';
+    const delBtn=i>0?`<button class="sess-btn del" onclick="removeSession(${i})">🗑 Delete</button>`:'';
+
+    if(isEditing){
+      div.innerHTML=`
+        <div class="sess-header">
+          <div>
+            <div class="sess-title">Session ${i+1}</div>
+            <div class="sess-sub">${subLabel}</div>
+          </div>
+          <div class="sess-actions">
+            <button class="sess-btn save" onclick="saveSession(${i})">✓ Save</button>
+            <button class="sess-btn edit" onclick="cancelEditSession(${i})" style="background:#1a1a2e;border-color:#374151;color:#6b7280">✕ Cancel</button>
+            ${delBtn}
+          </div>
+        </div>
+        <div style="margin-bottom:8px">
+          <label class="field-label">📅 Session date</label>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <input type="date" class="s-date" id="sess-date-${i}" value="${s.date||''}" style="width:auto"/>
+            ${badge}
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Session notes</label>
+          <textarea class="s-notes" id="sess-notes-${i}" placeholder="Session notes, agenda, outcomes..." rows="3" style="width:100%">${s.notes||''}</textarea>
+        </div>`;
+    }else{
+      const dateDisplay=s.date?`<span>📅 ${new Date(s.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span>${badge}`:`<span class="sess-view-empty">No date scheduled yet</span>`;
+      const notesDisplay=s.notes?`<div class="sess-view-notes">${s.notes}</div>`:`<div class="sess-view-empty">No notes yet — click Edit to add</div>`;
+      div.innerHTML=`
+        <div class="sess-header">
+          <div>
+            <div class="sess-title">Session ${i+1}</div>
+            <div class="sess-sub">${subLabel}</div>
+          </div>
+          <div class="sess-actions">
+            <button class="sess-btn edit" onclick="editSession(${i})">✏️ Edit</button>
+            ${delBtn}
+          </div>
+        </div>
+        <div class="sess-view-date">${dateDisplay}</div>
+        ${notesDisplay}`;
+    }
+    cont.appendChild(div);
+  });
+  document.getElementById('sess-count').textContent=`(${c.sessions.length} of 7 max)`;
+  document.getElementById('add-sess-btn').style.display=c.sessions.length>=7?'none':'inline-flex';
+}
+
+function editSession(i){
+  if(!activeId)return;
+  sessEditState[activeId+'_'+i]=true;
+  buildSessions();
+}
+
+function saveSession(i){
+  if(!activeId)return;
+  const dateEl=document.getElementById('sess-date-'+i);
+  const notesEl=document.getElementById('sess-notes-'+i);
+  if(dateEl)clients[activeId].sessions[i].date=dateEl.value;
+  if(notesEl)clients[activeId].sessions[i].notes=notesEl.value;
+  sessEditState[activeId+'_'+i]=false;
+  saveClients();
+  buildSessions();
+  buildTimeline();
+}
+
+function cancelEditSession(i){
+  if(!activeId)return;
+  sessEditState[activeId+'_'+i]=false;
+  buildSessions();
+}
+
+function onSessDateChange(){flushDashToData();buildSessions();buildTimeline();saveDebounced();}
+function onSessChange(){flushDashToData();saveDebounced();}
+
+function addSession(){
+  if(!activeId||clients[activeId].sessions.length>=7)return;
+  const newIdx=clients[activeId].sessions.length;
+  clients[activeId].sessions.push({date:'',notes:''});
+  sessEditState[activeId+'_'+newIdx]=true;
+  saveClients();
+  buildSessions();
+}
+
+function removeSession(i){
+  if(!activeId)return;
+  if(!confirm('Delete this session? This cannot be undone.'))return;
+  delete sessEditState[activeId+'_'+i];
+  clients[activeId].sessions.splice(i,1);
+  buildSessions();
+  saveDebounced();
+}
+
+function exportExcel(){
+  const monthVal=document.getElementById('export-month').value;
+  const keys=Object.keys(clients);
+  if(!keys.length){
+    document.getElementById('export-status').style.display='block';
+    document.getElementById('export-status').textContent='No clients to export.';
+    return;
+  }
+  const rows=[['Company','Industry','Reps','Objectives','Pain Points','Known Features','Priority Features','Start Date','End Date','Current Day','Features Activated','Activation %','Seats Contracted','Seats Active','Seats %','Session 1','Session 2','Blockers','Next Actions','Quick Win','Talk Track','Risk Flag','CSM']];
+  keys.forEach(id=>{
+    const c=clients[id];
+    const done=c.features.filter(Boolean).length;
+    const pct=Math.round(done/14*100);
+    const sPct=c.seatsTotal>0?Math.round(c.seatsActive/c.seatsTotal*100):0;
+    const curDay=calcCurrentDay(c.startDate)||'—';
+    const endDate=c.startDate?addDays(c.startDate,13):'';
+    const intel=c.intel||{};
+    const s=(i)=>c.sessions[i]?c.sessions[i].date||'':'';
+    const st=c.strategy||{};
+    rows.push([
+      c.name,intel.industry||'',intel.reps||'',intel.objective||'',intel.pain||'',
+      intel.known||'',(c.priorityFeatures||[]).join(', '),
+      c.startDate||'',endDate,curDay,done,pct+'%',
+      c.seatsTotal,c.seatsActive,sPct+'%',
+      s(0),s(1),c.notesBlockers||'',c.notesActions||'',
+      st.quickWin||'',st.talkTrack||'',st.risk||'',
+      'Oscar Lorenzoni / Onboarding Virtual Tracker'
+    ]);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Onboarding '+monthVal);
+  XLSX.writeFile(wb,`Onboarding_Virtual_Tracker_${monthVal}_ZonaiCo.xlsx`);
+  const st=document.getElementById('export-status');
+  st.style.display='block';
+  st.textContent=`✅ Downloaded: Onboarding_Virtual_Tracker_${monthVal}_ZonaiCo.xlsx (${keys.length} clients)`;
+}
+
+function resetMonth(){
+  const val=document.getElementById('reset-confirm').value.trim();
+  if(val!=='RESET'){alert('Please type RESET to confirm.');return;}
+  if(!confirm('This will permanently delete ALL clients. Are you sure?'))return;
+  clients={};activeId=null;saveClients();renderClientList();
+  document.getElementById('reset-confirm').value='';
+  switchTab('clients');
+  alert('Reset complete. Ready for a new month!');
+}
+
+function switchTab(t){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('view-'+t).classList.add('active');
+  document.getElementById('tab-'+t).classList.add('on');
+  if(t==='dashboard'&&activeId)renderDashboard();
+  if(t==='clients')renderClientList();
+}
+
+function toggleTheme(){
+  const isDark=document.body.classList.toggle('dark');
+  const btn=document.getElementById('theme-btn');
+  btn.textContent=isDark?'☀️ Light mode':'🌙 Dark mode';
+  localStorage.setItem('ovt_theme',isDark?'dark':'light');
+}
+
+function loadTheme(){
+  const saved=localStorage.getItem('ovt_theme');
+  const btn=document.getElementById('theme-btn');
+  if(saved==='dark'){
+    document.body.classList.add('dark');
+    if(btn)btn.textContent='☀️ Light mode';
+  }else{
+    if(btn)btn.textContent='🌙 Dark mode';
+  }
+}
+
+// Fix date picker — ensure click anywhere on input opens calendar
+document.addEventListener('click',function(e){
+  if(e.target.matches('input[type=date]')||e.target.matches('input[type=month]')){
+    try{e.target.showPicker&&e.target.showPicker();}catch(err){}
+  }
+});
+
+loadClients();
+loadTheme();
+</script>
+</body>
+</html>
